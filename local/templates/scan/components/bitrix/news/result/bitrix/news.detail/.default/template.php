@@ -45,20 +45,20 @@ $typeSearch = false;
 			<img src="<?=$arResult["ARCHIVES_FILE"]["SRC"]?>"<?/* width="<?=$arResult["ARCHIVES_FILE"]["WIDTH"]?>" height="<?=$arResult["ARCHIVES_FILE"]["HEIGHT"]?>"*/?> alt="" />
 			<?foreach($arForm as $key => $value):
 				$valueSearch = mb_strtolower($value['text']);
-				if (str_contains($valueSearch, 'метр') >= 0) {
+				if (str_contains($valueSearch, 'метр')) {
 					$vidSearch = "МК";
 				}
-				if (preg_match('/\d+\d+\d+\d+/', $valueSearch, $arGod)) {
+				if (preg_match('/\d{4}/', $valueSearch, $arGod)) {
 					$godSearch = $arGod[0];
 				}
-				if (str_contains($valueSearch, 'род') >= 0) {
+				if (str_contains($valueSearch, 'род')) {
 					$typeSearch = "B";
-				} else if (str_contains($valueSearch, 'брак') >= 0) {
+				} else if (str_contains($valueSearch, 'брак')) {
 					$typeSearch = "M";
-				} else if (str_contains($valueSearch, 'умер') >= 0) {
+				} else if (str_contains($valueSearch, 'умер')) {
 					$typeSearch = "D";
 				}
-				if($value['group'] == 'true'):?>
+				if(($value['group'] ?? '') == 'true'):?>
 					<div style="top: <?=($value['y']/$arResult["ARCHIVES_FILE"]["HEIGHT"])*100?>%;left: <?=($value['x']/$arResult["ARCHIVES_FILE"]["WIDTH"])*100?>%;width: <?=($value['w']/$arResult["ARCHIVES_FILE"]["WIDTH"])*100?>%;height: <?=($value['h']/$arResult["ARCHIVES_FILE"]["HEIGHT"])*100?>%;" data-num="<?=$key?>" class="form_image_group js_form_value">
 						<div>
 							<span class="name">Параграф №<?echo str_replace("group", "", $value['name']);?></span>
