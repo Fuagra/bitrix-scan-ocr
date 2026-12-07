@@ -1,11 +1,23 @@
 <?require($_SERVER["DOCUMENT_ROOT"] . "/bitrix/modules/main/include/prolog_before.php"); ?>
 <?
 CModule::IncludeModule('iblock');
-$nGroup = $_POST['name'];
+global $USER;
+if (!$USER->IsAuthorized()) {
+    echo "Error: Unauthorized";
+    require($_SERVER["DOCUMENT_ROOT"]."/bitrix/modules/main/include/epilog_after.php");
+    die();
+}
+$id = (int)$_POST['id'];
+$nGroup = (string)$_POST['name'];
+if ($id <= 0 || $nGroup === '') {
+    echo "Error: Invalid request";
+    require($_SERVER["DOCUMENT_ROOT"]."/bitrix/modules/main/include/epilog_after.php");
+    die();
+}
 
 $formImage = CIBlockElement::GetList (
 	Array("ID" => "ASC"),
-	Array("IBLOCK_ID" => 5, "ID" => $_POST['id']),
+	Array("IBLOCK_ID" => 5, "ID" => $id),
 	false,
 	false,
 	Array(
@@ -16,9 +28,6 @@ $formImage = CIBlockElement::GetList (
 	)
 );
 if(!empty($nGroup)) {
-	foreach($nVal as &$vl){
-		$vl = str_replace("text", "", $vl);
-	}
 	while($arFields = $formImage->GetNext()){
 		$arForm = $arFields["DETAIL_TEXT"];
 		$defaultForm = $arFields["PREVIEW_TEXT"];
@@ -48,8 +57,8 @@ if(!empty($nGroup)) {
 		"DETAIL_TEXT" => $arForm,
 	);
 	// с помощью Add обновляем элемент
-	if ($newElement = $el->Update($_POST['id'], $arLoadProductArray)) {
-		echo "Параграф №" . $nGroupLast;
+	if ($newElement = $el->Update($id, $arLoadProductArray)) {
+		echo "Группа " . $nGroup . " разгруппирована";
 	} else {
 		echo "Error: " . $el->LAST_ERROR;
 	}
