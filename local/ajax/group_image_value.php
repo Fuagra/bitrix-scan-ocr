@@ -1,13 +1,25 @@
 <?require($_SERVER["DOCUMENT_ROOT"] . "/bitrix/modules/main/include/prolog_before.php"); ?>
 <?
 CModule::IncludeModule('iblock');
+global $USER;
+if (!$USER->IsAuthorized()) {
+    echo "Error: Unauthorized";
+    require($_SERVER["DOCUMENT_ROOT"]."/bitrix/modules/main/include/epilog_after.php");
+    die();
+}
+$id = (int)$_POST['id'];
 $nVal = [];
 if (!empty($_POST['name'])) {
-	$nVal = json_decode($_POST['name'], true) ?? [];
+	$nVal = json_decode((string)$_POST['name'], true) ?? [];
+}
+if ($id <= 0 || !is_array($nVal) || empty($nVal)) {
+    echo "Error: Invalid request";
+    require($_SERVER["DOCUMENT_ROOT"]."/bitrix/modules/main/include/epilog_after.php");
+    die();
 }
 $formImage = CIBlockElement::GetList (
 	Array("ID" => "ASC"),
-	Array("IBLOCK_ID" => 5, "ID" => $_POST['id']),
+	Array("IBLOCK_ID" => 5, "ID" => $id),
 	false,
 	false,
 	Array(
@@ -39,6 +51,7 @@ if(is_array($nVal) && !empty($nVal)) {
 				}
 			}
 		}*/
+		$nGroupLast = 0;
 		$nGroupLast++;
 		$lGroup = 0;
 		$rGroup = 0;
@@ -51,9 +64,9 @@ if(is_array($nVal) && !empty($nVal)) {
 			if($arGroup['text'] != ''){
 				$arGroup['text'] .= '';
 			}
-			if($arForm[$v]['group'] == true){
-				$addVal = array_merge($nVal, $arForm[$v]['id']);
-				$nVal = $addVal;
+			if(isset($arForm[$v]['group']) && $arForm[$v]['group'] === 'true'){
+				$addVal = array_merge($nVal, (array)$arForm[$v]['id']);
+				$nVal = array_unique($addVal);
 			}
 			$arGroup['text'] .= $arForm[$v]['text'];
 			$ythis = $arForm[$v]['y'];
@@ -94,7 +107,7 @@ if(is_array($nVal) && !empty($nVal)) {
 		"DETAIL_TEXT" => $arForm,
 	);
 	// с помощью Add обновляем элемент
-	if ($newElement = $el->Update($_POST['id'], $arLoadProductArray)) {
+	if ($newElement = $el->Update($id, $arLoadProductArray)) {
 		echo "Параграф №" . $nGroupLast;
 	} else {
 		echo "Error: " . $el->LAST_ERROR;
