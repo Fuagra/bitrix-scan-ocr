@@ -1,16 +1,29 @@
 <?require($_SERVER["DOCUMENT_ROOT"] . "/bitrix/modules/main/include/prolog_before.php"); ?>
 <?
 CModule::IncludeModule('iblock');
+global $USER;
+if (!$USER->IsAuthorized()) {
+    echo "Error: Unauthorized";
+    require($_SERVER["DOCUMENT_ROOT"]."/bitrix/modules/main/include/epilog_after.php");
+    die();
+}
+$id = (int)$_POST['id'];
+$name = (string)$_POST['name'];
+if ($id <= 0 || $name === '') {
+    echo "Error: Invalid request";
+    require($_SERVER["DOCUMENT_ROOT"]."/bitrix/modules/main/include/epilog_after.php");
+    die();
+}
 $editGroup = false;
-if (str_contains($_POST['name'], 'group')) {
+if (str_contains($name, 'group')) {
 	$editGroup = true;
-	$nVal = $_POST['name'];
+	$nVal = $name;
 } else {
-	$nVal = str_replace("text", "", $_POST['name']);
+	$nVal = str_replace("text", "", $name);
 }
 $formImage = CIBlockElement::GetList (
 	Array("ID" => "ASC"),
-	Array("IBLOCK_ID" => 5, "ID" => $_POST['id']),
+	Array("IBLOCK_ID" => 5, "ID" => $id),
 	false,
 	false,
 	Array(
@@ -30,13 +43,13 @@ while($arFields = $formImage->GetNext()){
 	if($editGroup == true){
 		$editForm = array_reverse($arForm, true);
 		foreach($editForm as $key => $v) {
-			if($v['name'] == $nVal) {
-				$arForm[$key]['text'] = $_POST['text'];
+			if(isset($v['name']) && $v['name'] == $nVal) {
+				$arForm[$key]['text'] = trim((string)$_POST['text']);
 				break;
 			}
 		}
 	} else {
-		$arForm[$nVal]['text'] = $_POST['text'];
+		$arForm[$nVal]['text'] = trim((string)$_POST['text']);
 	}
 	$arForm = json_encode($arForm);
 }
@@ -48,7 +61,7 @@ $arLoadProductArray = array(
 	"DETAIL_TEXT" => $arForm,
 );
 // с помощью Add обновляем элемент
-if ($newElement = $el->Update($_POST['id'], $arLoadProductArray)) {
+if ($newElement = $el->Update($id, $arLoadProductArray)) {
     echo "Элемент обновлен: " . $newElement;
 } else {
     echo "Error: " . $el->LAST_ERROR;
